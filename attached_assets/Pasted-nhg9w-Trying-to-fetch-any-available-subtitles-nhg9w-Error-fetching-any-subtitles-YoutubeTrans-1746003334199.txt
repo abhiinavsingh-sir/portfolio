@@ -1,0 +1,51 @@
+nhg9w
+Trying to fetch any available subtitles...
+nhg9w
+Error fetching any subtitles: YoutubeTranscriptDisabledError: [YoutubeTranscript] 🚨 Transcript is disabled on this video (rUYmvYhtT9s)
+nhg9w
+    at YoutubeTranscript.<anonymous> (/opt/render/project/src/node_modules/youtube-transcript/dist/youtube-transcript.common.js:82:23)
+nhg9w
+    at Generator.next (<anonymous>)
+nhg9w
+    at fulfilled (/opt/render/project/src/node_modules/youtube-transcript/dist/youtube-transcript.common.js:19:58)
+nhg9w
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+nhg9w
+Error fetching video subtitles: Error: No subtitles available in any supported language
+nhg9w
+    at getVideoSubtitles (file:///opt/render/project/src/dist/index.js:364:13)
+nhg9w
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+nhg9w
+    at async Promise.all (index 1)
+nhg9w
+    at async getFullVideoInfo (file:///opt/render/project/src/dist/index.js:383:39)
+nhg9w
+    at async file:///opt/render/project/src/dist/index.js:539:25
+nhg9w
+Error getting full video info: Error: Failed to get video subtitles. The video might not have captions available in any language.
+nhg9w
+    at getVideoSubtitles (file:///opt/render/project/src/dist/index.js:374:11)
+nhg9w
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+nhg9w
+    at async Promise.all (index 1)
+nhg9w
+    at async getFullVideoInfo (file:///opt/render/project/src/dist/index.js:383:39)
+nhg9w
+    at async file:///opt/render/project/src/dist/index.js:539:25
+nhg9w
+Error creating summary: Error: Failed to get video subtitles. The video might not have captions available in any language.
+nhg9w
+    at getVideoSubtitles (file:///opt/render/project/src/dist/index.js:374:11)
+nhg9w
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+nhg9w
+    at async Promise.all (index 1)
+nhg9w
+    at async getFullVideoInfo (file:///opt/render/project/src/dist/index.js:383:39)
+nhg9w
+    at async file:///opt/render/project/src/dist/index.js:539:25
+nhg9w
+8:55:15 AM [express] POST /api/summarize 500 in 11392ms :: {"message":"Failed to get video subtitles…
+Nee

@@ -1,0 +1,122 @@
+Create a full-stack React web app that runs locally and allows users to summarize YouTube videos using the Gemini API. The app must include the following features:
+
+🔧 Features:
+User Authentication
+
+Allow signup and login.
+
+Use JWT or Express sessions for secure user auth.
+
+Store user credentials (email + hashed password) in PostgreSQL.
+
+YouTube Subtitles Extraction
+
+Extract subtitles using a Node.js library like:
+
+youtube-captions-scraper or
+
+@bochilteam/scraper.
+
+AI Summarization
+
+Send extracted subtitles to the Gemini API.
+
+Display the summary in the frontend.
+
+History Section
+
+Show a user’s past summaries.
+
+Store video title, URL, summary, and date in PostgreSQL.
+
+Render this history in a table or list view in React.
+
+Daily Usage Limit
+
+Limit users to 5 summaries per day.
+
+Enforce the limit on the backend and store the count in the database.
+
+Show a friendly message if the limit is exceeded.
+
+Frontend with React
+
+Build the UI using React.
+
+Use Asternity UI with the Cyberpunk theme for styling.
+
+Pages/components:
+
+Login
+
+Signup
+
+Home (paste YouTube URL → get summary)
+
+History
+
+About
+
+Optional: PDF export page/button
+
+About Section
+
+Display:
+Developed by Pawan Singh
+
+PDF Report Generator
+
+Include a PDF generation feature that exports a project report.
+
+Sections in PDF:
+
+Introduction
+
+Problem
+
+Solution
+
+Algorithm Used
+
+Technology Stack
+
+Development Process
+
+History Section
+
+Daily Limit
+
+Developer Credit
+
+Use a library like pdfkit, puppeteer, or jspdf.
+
+🧱 Tech Stack:
+Frontend: React + Asternity UI (Cyberpunk theme)
+
+Backend: Node.js + Express
+
+Database: PostgreSQL
+
+Subtitles: youtube-captions-scraper (or similar)
+
+AI Summarization: Gemini API
+
+PDF Generation: pdfkit, jspdf, or puppeteer
+
+🖥️ Local Development Requirements:
+App must run with:
+
+bash
+Copy
+Edit
+npm install
+npm start
+Include:
+
+.env.example for required environment variables (e.g., API key, DB URL)
+
+README.md with setup and usage instructions
+
+PostgreSQL setup/schema or ORM
+
+Clear modular folder structure (e.g., client/, server/)

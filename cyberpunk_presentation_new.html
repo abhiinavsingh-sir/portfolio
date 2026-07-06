@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Video Summarizer | Project Presentation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-purple: #bf00ff;
+            --neon-pink: #ff00dd;
+            --dark-blue: #0a192f;
+            --cyber-black: #0d0d14;
+            --cyber-grid: rgba(0, 243, 255, 0.1);
+            --cyber-text: #e0e0f0;
+            --cyber-accent: #ff2a6d;
+            --cyber-yellow: #f1fa8c;
+            --cyber-green: #50fa7b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--cyber-black);
+            color: var(--cyber-text);
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Main container */
+        .presentation-container {
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Header with glitch effect */
+        .cyber-header {
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--neon-blue);
+        }
+
+        .glitch-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4rem;
+            text-transform: uppercase;
+            position: relative;
+            color: var(--cyber-text);
+            text-shadow: 0 0 10px var(--neon-blue);
+            letter-spacing: 4px;
+            margin-bottom: 1rem;
+        }
+
+        .glitch-title::before,
+        .glitch-title::after {
+            content: 'YOUTUBE VIDEO SUMMARIZER';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            left: 0;
+            text-shadow: none;
+            background: var(--cyber-black);
+        }
+
+        .glitch-title::before {
+            top: -3px;
+            left: 3px;
+            color: var(--neon-pink);
+            clip-path: polygon(0 0, 100% 0, 100% 45%, 0 45%);
+            transform: translate(-5px, 0);
+            animation: glitch-top 3s infinite linear alternate-reverse;
+        }
+
+        .glitch-title::after {
+            top: 3px;
+            left: -3px;
+            color: var(--neon-blue);
+            clip-path: polygon(0 55%, 100% 55%, 100% 100%, 0 100%);
+            transform: translate(5px, 0);
+            animation: glitch-bottom 2.7s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-top {
+            0% { transform: translate(-5px, 0); }
+            20% { transform: translate(-1px, 0); }
+            40% { transform: translate(-3px, 0); }
+            60% { transform: translate(0, 0); }
+            80% { transform: translate(-1px, 0); }
+            100% { transform: translate(-4px, 0); }
+        }
+
+        @keyframes glitch-bottom {
+            0% { transform: translate(5px, 0); }
+            20% { transform: translate(1px, 0); }
+            40% { transform: translate(3px, 0); }
+            60% { transform: translate(0, 0); }
+            80% { transform: translate(1px, 0); }
+            100% { transform: translate(4px, 0); }
+        }
+
+        .subtitle {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.5rem;
+            color: var(--cyber-green);
+            margin-bottom: 0.5rem;
+        }
+
+        .date {
+            font-family: 'Share Tech Mono', monospace;
+            color: var(--cyber-yellow);
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--cyber-yellow);
+            background-color: rgba(241, 250, 140, 0.1);
+        }
+
+        /* Navigation */
+        .cyber-nav {
+            display: flex;
+            justify-content: center;
+            margin: 1rem auto 2rem;
+            max-width: 800px;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            position: relative;
+            z-index: 100;
+        }
+
+        .cyber-nav-btn {
+            background: transparent;
+            color: var(--cyber-text);
+            border: 1px solid var(--neon-blue);
+            padding: 0.6rem 1.2rem;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.9rem;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .cyber-nav-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--neon-blue);
+            opacity: 0;
+            transform: translateX(-100%);
+            transition: all 0.3s ease;
+            z-index: -1;
+        }
+
+        .cyber-nav-btn:hover {
+            color: var(--cyber-black);
+        }
+
+        .cyber-nav-btn:hover::before {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .cyber-nav-btn.active {
+            background-color: var(--neon-blue);
+            color: var(--cyber-black);
+            box-shadow: 0 0 10px var(--neon-blue), 0 0 20px var(--neon-blue);
+        }
+
+        /* Slide container */
+        .slides-container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            min-height: 800px;
+        }
+
+        .slide {
+            position: absolute;
+            width: 100%;
+            min-height: 800px;
+            height: auto;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: transform 0.5s ease, opacity 0.5s ease;
+            padding: 2rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* Grid background effect */
+        .cyber-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                linear-gradient(to right, var(--cyber-grid) 1px, transparent 1px),
+                linear-gradient(to bottom, var(--cyber-grid) 1px, transparent 1px);
+            background-size: 40px 40px;
+            transform: perspective(500px) rotateX(60deg);
+            transform-origin: center 80vh;
+            opacity: 0.3;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Glowing lines */
+        .cyber-line {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--neon-blue), transparent);
+            margin: 2rem 0;
+        }
+
+        /* Section titles */
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            text-transform: uppercase;
+            color: var(--cyber-text);
+            margin-bottom: 1.5rem;
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--neon-purple), transparent);
+        }
+
+        /* Panels */
+        .cyber-panel {
+            background-color: rgba(10, 25, 47, 0.7);
+            border: 1px solid var(--neon-blue);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            position: relative;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.2);
+        }
+
+        .cyber-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 50px;
+            height: 2px;
+            background: var(--neon-blue);
+        }
+
+        .cyber-panel::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 2px;
+            height: 50px;
+            background: var(--neon-blue);
+        }
+
+        .panel-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            color: var(--neon-blue);
+            margin-bottom: 1rem;
+        }
+
+        /* Text and typography */
+        p {
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .highlight {
+            color: var(--cyber-yellow);
+            font-weight: 600;
+        }
+
+        .accent {
+            color: var(--cyber-accent);
+            font-weight: 600;
+        }
+
+        .mono {
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        /* Lists */
+        .cyber-list {
+            list-style-type: none;
+            margin: 1rem 0 1.5rem;
+        }
+
+        .cyber-list li {
+            position: relative;
+            padding-left: 1.5rem;
+            margin-bottom: 0.8rem;
+            font-size: 1.1rem;
+        }
+
+        .cyber-list li::before {
+            content: '>';
+            color: var(--neon-purple);
+            position: absolute;
+            left: 0;
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        /* Columns */
+        .cyber-columns {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .cyber-column {
+            flex: 1;
+        }
+
+        /* Terminal/Code style diagrams */
+        .cyber-terminal {
+            background-color: rgba(10, 20, 30, 0.9);
+            border: 1px solid var(--neon-blue);
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            font-family: 'Share Tech Mono', monospace;
+            white-space: pre;
+            line-height: 1.4;
+            color: var(--cyber-green);
+            font-size: 0.9rem;
+            position: relative;
+            overflow: auto;
+            max-height: none;
+            height: auto;
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+            clear: both;
+        }
+
+        .cyber-terminal::before {
+            content: 'SYSTEM DATA';
+            position: absolute;
+            top: -10px;
+            left: 10px;
+            background: var(--cyber-black);
+            padding: 0 0.5rem;
+            color: var(--neon-blue);
+            font-size: 0.8rem;
+        }
+
+        /* Hologram effect */
+        .hologram {
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            border: 1px solid var(--neon-purple);
+            border-radius: 50%;
+            opacity: 0.6;
+            box-shadow: 0 0 20px var(--neon-purple);
+            animation: pulse 4s infinite;
+            pointer-events: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 0 15px var(--neon-purple);
+                opacity: 0.4;
+            }
+            50% {
+                box-shadow: 0 0 30px var(--neon-purple);
+                opacity: 0.6;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .glitch-title {
+                font-size: 2.5rem;
+            }
+            
+            .cyber-columns {
+                flex-direction: column;
+            }
+            
+            .cyber-nav {
+                flex-direction: column;
+                width: 90%;
+            }
+            
+            .cyber-terminal {
+                font-size: 0.7rem;
+            }
+        }
+
+        /* Print styles */
+        @media print {
+            body {
+                background-color: white;
+                color: black;
+            }
+            
+            .cyber-grid {
+                display: none;
+            }
+            
+            .slide {
+                position: relative;
+                opacity: 1;
+                transform: none;
+                break-inside: avoid;
+                page-break-inside: avoid;
+                page-break-after: always;
+                height: auto;
+            }
+            
+            .hologram {
+                display: none;
+            }
+            
+            .cyber-terminal {
+                border: 1px solid black;
+                color: black;
+                break-inside: avoid;
+            }
+            
+            .cyber-panel {
+                border: 1px solid black;
+                break-inside: avoid;
+            }
+            
+            .section-title {
+                color: black;
+            }
+            
+            .cyber-header {
+                border-bottom: 1px solid black;
+            }
+            
+            .glitch-title {
+                color: black;
+                text-shadow: none;
+            }
+            
+            .glitch-title::before,
+            .glitch-title::after {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation-container">
+        <div class="cyber-grid"></div>
+        
+        <!-- Holograms -->
+        <div class="hologram" style="top: 20%; right: 15%;"></div>
+        <div class="hologram" style="bottom: 30%; left: 10%;"></div>
+        
+        <header class="cyber-header">
+            <h1 class="glitch-title">YouTube Video Summarizer</h1>
+            <h2 class="subtitle">with Gemini AI</h2>
+            <div class="date">April 2025</div>
+        </header>
+        
+        <nav class="cyber-nav">
+            <button class="cyber-nav-btn active" data-slide="0">Abstract</button>
+            <button class="cyber-nav-btn" data-slide="1">Architecture</button>
+            <button class="cyber-nav-btn" data-slide="2">Database</button>
+            <button class="cyber-nav-btn" data-slide="3">Data Flow</button>
+            <button class="cyber-nav-btn" data-slide="4">Use Cases</button>
+            <button class="cyber-nav-btn" data-slide="5">Technical Stack</button>
+            <button class="cyber-nav-btn" data-slide="6">Features</button>
+            <button class="cyber-nav-btn" data-slide="7">Conclusions</button>
+        </nav>
+        
+        <main class="slides-container">
+            <!-- Abstract Slide -->
+            <section class="slide active" id="slide-0">
+                <h2 class="section-title">Abstract</h2>
+                
+                <div class="cyber-panel">
+                    <p>This project implements an advanced web application that leverages Google's <span class="highlight">Gemini AI</span> to automatically generate concise summaries from YouTube video content.</p>
+                    
+                    <p>The system extracts subtitles from YouTube videos in multiple languages, processes the textual data using natural language processing techniques, and presents interactive summaries with clickable key points in an immersive cyberpunk-themed user interface.</p>
+                    
+                    <p>The application features user authentication, history tracking, multilingual support, and PDF export capabilities. By addressing the challenge of efficient content consumption, this tool enables users to quickly extract essential information from long-form video content without watching entire videos.</p>
+                </div>
+                
+                <div class="cyber-line"></div>
+                
+                <h3 class="panel-title">Key Innovation</h3>
+                <p>Interactive visualization of key points with contextual expansion for enhanced information comprehension. The system uses <span class="accent">perspective-based 3D UI elements</span> to create an immersive experience while maintaining functionality.</p>
+            </section>
+            
+            <!-- Architecture Slide -->
+            <section class="slide" id="slide-1">
+                <h2 class="section-title">Architectural Design</h2>
+                
+                <div class="cyber-columns">
+                    <div class="cyber-column">
+                        <h3 class="panel-title">Client-Side Architecture</h3>
+                        <ul class="cyber-list">
+                            <li>Single-page React.js application</li>
+                            <li>Component-based UI with shadcn UI</li>
+                            <li>State management with hooks & TanStack Query</li>
+                            <li>Form handling with React Hook Form & Zod</li>
+                        </ul>
+                        
+                        <h3 class="panel-title">Server-Side Architecture</h3>
+                        <ul class="cyber-list">
+                            <li>RESTful API with Express.js</li>
+                            <li>Authentication with Passport.js</li>
+                            <li>Database operations via Drizzle ORM</li>
+                            <li>Gemini API integration for AI processing</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="cyber-column">
+                        <h3 class="panel-title">Database Architecture</h3>
+                        <ul class="cyber-list">
+                            <li>PostgreSQL relational database</li>
+                            <li>Tables for user data, summaries, sessions</li>
+                            <li>Relationships for data integrity</li>
+                        </ul>
+                        
+                        <h3 class="panel-title">Integration Architecture</h3>
+                        <ul class="cyber-list">
+                            <li>Google Gemini for AI summarization</li>
+                            <li>YouTube's subtitle extraction system</li>
+                            <li>REST-based client-server communication</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="cyber-terminal">
++------------------+         +--------------------+
+|                  |         |                    |
+|  React Frontend  |<------->|  Express Backend   |
+|                  |         |                    |
++------------------+         +---------+----------+
+                                      |
+                                      v
+               +-------------+      +---------+---------+
+               |             |      |                   |
+               | YouTube API |<---->|  PostgreSQL DB    |
+               |             |      |                   |
+               +------+------+      +-------------------+
+                      |
+                      v
+               +------+------+
+               |             |
+               | Gemini AI   |
+               |             |
+               +-------------+
+                </div>
+            </section>
+            
+            <!-- ER Diagram Slide -->
+            <section class="slide" id="slide-2">
+                <h2 class="section-title">Entity-Relationship Diagram</h2>
+                
+                <div class="cyber-terminal">
++------------------+       +----------------------+
+|      Users       |       |      Summaries       |
++------------------+       +----------------------+
+| PK: id           |       | PK: id               |
+| username         |       | FK: userId           |
+| email            |       | videoId              |
+| password         |       | videoTitle           |
+| createdAt        |       | channelName          |
+| updatedAt        |       | thumbnailUrl         |
++------------------+       | videoDuration        |
+        |                  | subtitles            |
+        |                  | subtitleLanguage     |
+        |                  | summary              |
+        |                  | createdAt            |
+        +------------------+ updatedAt            |
+                           +----------------------+
+                </div>
+                
+                <h3 class="panel-title">Relationships</h3>
+                <ul class="cyber-list">
+                    <li>One User can have Many Summaries (1:N)</li>
+                    <li>Each Summary belongs to exactly One User (N:1)</li>
+                </ul>
+                
+                <div class="cyber-line"></div>
+                
+                <h3 class="panel-title">Data Storage Considerations</h3>
+                <ul class="cyber-list">
+                    <li>User credentials stored securely with <span class="highlight">scrypt</span> password hashing</li>
+                    <li>Video metadata cached to minimize external API calls</li>
+                    <li>Subtitles stored to enable reprocessing if needed</li>
+                    <li>Summaries preserved for historical reference</li>
+                </ul>
+            </section>
+            
+            <!-- DFD Slide -->
+            <section class="slide" id="slide-3">
+                <h2 class="section-title">Data Flow Diagrams</h2>
+                
+                <h3 class="panel-title">Level 0 DFD</h3>
+                <div class="cyber-terminal">
+                  +---------------+
+                  |               |
+   YouTube URL    |               |    Summary
++---------------->+  Video        +--------------->
+                  |  Summarizer   |
+                  |  System       |
+User Login/       |               |    User Data
+Registration      |               |    & History
++---------------->+               +--------------->
+                  |               |
+                  +-------+-------+
+                          |
+                          v
+                  +-------+-------+
+                  |  External     |
+                  |  Services     |
+                  |  (YouTube,    |
+                  |  Gemini AI)   |
+                  +---------------+
+                </div>
+                
+                <h3 class="panel-title">Level 1 DFD</h3>
+                <div class="cyber-terminal">
+   +---------------+          +-----------------+
+   |               |          |                 |
+   | Subtitle      +--------->+ AI Processing   |
+   | Extraction    |          |                 |
+   |               |          +--------+--------+
+   +-------+-------+                   |
+           ^                           |
+           |                           v
+           |                  +--------+--------+
++----------+--------+         |                 |
+|                   |         | Store Summary   |
+| YouTube URL Input |         |                 |
+|                   |         +-----------------+
++-------------------+
+
++-------------------+         +-----------------+
+|                   |         |                 |
+| Authentication    +-------->+ User Data       |
+|                   |         |                 |
++-------------------+         +-----------------+
+                </div>
+            </section>
+            
+            <!-- Use Case Diagram Slide -->
+            <section class="slide" id="slide-4">
+                <h2 class="section-title">Use Case Diagram</h2>
+                
+                <div class="cyber-terminal">
++--------------------+                 +----------------------+
+|                    |                 |                      |
+|        User        |---------------->| Login/Register       |
+|                    |                 |                      |
++--------+-----------+                 +----------------------+
+         |
+         |
+         |           +----------------------+
+         +---------->|                      |
+         |           | Submit YouTube URL   |
+         |           |                      |
+         |           +----------------------+
+         |
+         |           +----------------------+
+         +---------->|                      |
+         |           | View Summary         |
+         |           |                      |
+         |           +----------------------+
+         |
+         |           +----------------------+
+         +---------->|                      |
+                     | Export PDF           |
+                     |                      |
+                     +----------------------+
+                </div>
+                
+                <div class="cyber-panel">
+                    <h3 class="panel-title">Primary User Interactions</h3>
+                    <ul class="cyber-list">
+                        <li><span class="highlight">Authentication:</span> Users log in to access their account and history</li>
+                        <li><span class="highlight">URL Submission:</span> Users enter a YouTube URL to generate a summary</li>
+                        <li><span class="highlight">Summary View:</span> Users can read the generated summary with interactive elements</li>
+                        <li><span class="highlight">History Access:</span> Users can revisit previously generated summaries</li>
+                        <li><span class="highlight">PDF Export:</span> Users can export summaries to PDF format for offline use</li>
+                    </ul>
+                </div>
+            </section>
+            
+            <!-- Technical Stack Slide -->
+            <section class="slide" id="slide-5">
+                <h2 class="section-title">Technical Stack</h2>
+                
+                <div class="cyber-columns">
+                    <div class="cyber-column">
+                        <div class="cyber-panel">
+                            <h3 class="panel-title">Frontend Stack</h3>
+                            <ul class="cyber-list">
+                                <li><span class="highlight">React.js:</span> Core UI framework</li>
+                                <li><span class="highlight">TypeScript:</span> Type-safe development</li>
+                                <li><span class="highlight">TanStack Query:</span> Data fetching and caching</li>
+                                <li><span class="highlight">React Hook Form:</span> Form handling with validation</li>
+                                <li><span class="highlight">Zod:</span> Schema validation</li>
+                                <li><span class="highlight">shadcn UI:</span> Component library</li>
+                                <li><span class="highlight">Tailwind CSS:</span> Utility-first styling</li>
+                                <li><span class="highlight">Wouter:</span> Client-side routing</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="cyber-column">
+                        <div class="cyber-panel">
+                            <h3 class="panel-title">Backend Stack</h3>
+                            <ul class="cyber-list">
+                                <li><span class="highlight">Node.js:</span> Runtime environment</li>
+                                <li><span class="highlight">Express.js:</span> Web framework</li>
+                                <li><span class="highlight">TypeScript:</span> Type-safe server code</li>
+                                <li><span class="highlight">PostgreSQL:</span> Relational database</li>
+                                <li><span class="highlight">Drizzle ORM:</span> Database interface</li>
+                                <li><span class="highlight">Passport.js:</span> Authentication</li>
+                                <li><span class="highlight">Google Gemini API:</span> AI processing</li>
+                                <li><span class="highlight">PDFKit:</span> PDF generation</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="cyber-line"></div>
+                
+                <div class="cyber-panel">
+                    <h3 class="panel-title">Third-Party Integrations</h3>
+                    <ul class="cyber-list">
+                        <li><span class="accent">YouTube Transcript API:</span> Extracts subtitle data from YouTube videos</li>
+                        <li><span class="accent">Google Gemini API:</span> Provides AI-powered summarization capabilities</li>
+                        <li><span class="accent">NeoN Serverless Postgres:</span> Cloud-hosted PostgreSQL database</li>
+                    </ul>
+                </div>
+            </section>
+            
+            <!-- Features Slide -->
+            <section class="slide" id="slide-6">
+                <h2 class="section-title">Key Features</h2>
+                
+                <div class="cyber-columns">
+                    <div class="cyber-column">
+                        <div class="cyber-panel">
+                            <h3 class="panel-title">Core Features</h3>
+                            <ul class="cyber-list">
+                                <li><span class="highlight">Multi-Language Support:</span> Extracts subtitles in various languages with fallback support</li>
+                                <li><span class="highlight">Interactive Summarization:</span> Clickable key points with context expansion</li>
+                                <li><span class="highlight">Summary History:</span> Persistent storage of all generated summaries</li>
+                                <li><span class="highlight">PDF Export:</span> Professional report generation</li>
+                                <li><span class="highlight">Cyberpunk UI:</span> Immersive user interface with 3D effects</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="cyber-column">
+                        <div class="cyber-panel">
+                            <h3 class="panel-title">Technical Features</h3>
+                            <ul class="cyber-list">
+                                <li><span class="highlight">Secure Authentication:</span> Password hashing with scrypt</li>
+                                <li><span class="highlight">API Rate Limiting:</span> Daily cap of 5 summaries per user</li>
+                                <li><span class="highlight">Responsive Design:</span> Mobile-friendly interface</li>
+                                <li><span class="highlight">Animations:</span> Smooth transitions and loading states</li>
+                                <li><span class="highlight">Error Handling:</span> Graceful fallbacks for API failures</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="cyber-line"></div>
+                
+                <div class="cyber-panel">
+                    <h3 class="panel-title">Cyberpunk UI Elements</h3>
+                    <ul class="cyber-list">
+                        <li><span class="accent">3D Grid Backgrounds:</span> Perspective-based grid surfaces</li>
+                        <li><span class="accent">Floating Holograms:</span> Animated circular holographic elements</li>
+                        <li><span class="accent">Neon Accents:</span> Glowing borders and highlights</li>
+                        <li><span class="accent">Glitch Effects:</span> Text distortion animations</li>
+                        <li><span class="accent">Terminal-style Interfaces:</span> Code-like data presentation</li>
+                    </ul>
+                </div>
+            </section>
+            
+            <!-- Conclusion Slide -->
+            <section class="slide" id="slide-7">
+                <h2 class="section-title">Conclusion</h2>
+                
+                <div class="cyber-panel">
+                    <h3 class="panel-title">Major Achievements</h3>
+                    <ul class="cyber-list">
+                        <li>Successfully implemented a full-stack application with secure authentication</li>
+                        <li>Integrated Google's Gemini API for cutting-edge AI summarization</li>
+                        <li>Created an immersive cyberpunk UI with responsive design</li>
+                        <li>Developed multilingual support for broad accessibility</li>
+                        <li>Implemented interactive summary visualization for enhanced user experience</li>
+                    </ul>
+                </div>
+                
+                <div class="cyber-line"></div>
+                
+                <div class="cyber-panel">
+                    <h3 class="panel-title">Future Enhancements</h3>
+                    <ul class="cyber-list">
+                        <li>Implement collaborative features for team usage</li>
+                        <li>Add support for more content sources beyond YouTube</li>
+                        <li>Develop custom summarization models for specific domains</li>
+                        <li>Integrate text-to-speech for audio playback of summaries</li>
+                        <li>Implement AI-powered content categorization and tagging</li>
+                    </ul>
+                </div>
+                
+                <div class="cyber-panel">
+                    <h3 class="panel-title">Credits</h3>
+                    <p class="mono">Developed by <span class="highlight">Pawan Singh</span></p>
+                    <p class="mono accent">April 2025</p>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <script>
+        // Navigation functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const navButtons = document.querySelectorAll('.cyber-nav-btn');
+            const slides = document.querySelectorAll('.slide');
+            
+            navButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // Update active button
+                    navButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show corresponding slide
+                    const slideIndex = this.getAttribute('data-slide');
+                    slides.forEach(slide => slide.classList.remove('active'));
+                    document.getElementById(`slide-${slideIndex}`).classList.add('active');
+                });
+            });
+            
+            // Additional keyboard navigation
+            document.addEventListener('keydown', function(e) {
+                const activeSlideIndex = parseInt(document.querySelector('.slide.active').id.split('-')[1]);
+                
+                if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                    // Next slide
+                    const nextIndex = Math.min(activeSlideIndex + 1, slides.length - 1);
+                    navButtons[nextIndex].click();
+                } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                    // Previous slide
+                    const prevIndex = Math.max(activeSlideIndex - 1, 0);
+                    navButtons[prevIndex].click();
+                }
+            });
+            
+            // Randomize hologram positions on load
+            const holograms = document.querySelectorAll('.hologram');
+            holograms.forEach(hologram => {
+                const randomX = Math.floor(Math.random() * 80);
+                const randomY = Math.floor(Math.random() * 80);
+                hologram.style.top = `${randomY}%`;
+                hologram.style.left = `${randomX}%`;
+            });
+        });
+    </script>
+</body>
+</html>

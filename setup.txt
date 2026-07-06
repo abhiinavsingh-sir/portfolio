@@ -1,0 +1,347 @@
+# YouTube Video Summarizer with Gemini AI - Comprehensive Setup Guide
+
+This detailed guide will help you set up and run the YouTube Video Summarizer application with its cyberpunk UI on your local machine.
+
+## 📋 Prerequisites
+
+Before beginning, ensure you have the following installed:
+
+1. **Node.js** (version 18.x or higher) - [Download here](https://nodejs.org/)
+2. **npm** (comes with Node.js)
+3. **PostgreSQL** (version 13 or higher) - [Download here](https://www.postgresql.org/download/)
+   - For Windows: Use the installer from the PostgreSQL website
+   - For macOS: Use `brew install postgresql@13` or the Postgres.app
+   - For Linux: Use your distribution's package manager like `apt install postgresql-13`
+4. **Git** (latest version) - [Download here](https://git-scm.com/downloads)
+
+## 🔑 Required API Keys
+
+1. **Google Gemini API Key** - [Get your API key here](https://makersuite.google.com/app/apikey)
+   - Create a Google AI Studio account if you don't have one
+   - Navigate to the API Keys section
+   - Click "Create API Key" and copy the generated key
+   - This key is essential for the AI-powered summarization feature
+
+## 🚀 Step-by-Step Installation
+
+### Step 1: Clone the Repository
+
+```bash
+git clone <your-repository-url>
+cd youtube-video-summarizer
+```
+
+### Step 2: Install Dependencies
+
+Install all required npm packages:
+
+```bash
+npm install
+```
+
+This will install all frontend and backend dependencies including:
+- React and React DOM
+- Express.js
+- Drizzle ORM
+- TailwindCSS and shadcn UI components
+- Authentication packages
+- YouTube data extraction utilities
+- PDF generation libraries
+
+### Step 3: Set Up the PostgreSQL Database
+
+#### 3.1. Start PostgreSQL Service
+
+Ensure your PostgreSQL service is running:
+
+**Windows:**
+```bash
+net start postgresql-x64-13
+```
+
+**macOS/Linux:**
+```bash
+sudo service postgresql start
+# OR
+brew services start postgresql@13
+```
+
+#### 3.2. Create Database
+
+Create a new PostgreSQL database:
+
+```bash
+psql -U postgres
+```
+
+When prompted, enter your PostgreSQL password. Then in the PostgreSQL command line:
+
+```sql
+CREATE DATABASE youtube_summarizer;
+\q
+```
+
+### Step 4: Configure Environment Variables
+
+Create a `.env` file in the root directory with the following configuration:
+
+```
+# Database connection settings
+DATABASE_URL=postgresql://postgres:your_password@localhost:5432/youtube_summarizer
+PGHOST=localhost
+PGPORT=5432
+PGUSER=postgres
+PGPASSWORD=your_password
+PGDATABASE=youtube_summarizer
+
+# Authentication secret (generate a strong random string)
+SESSION_SECRET=your_random_session_secret_at_least_32_characters_long
+
+# API keys
+GEMINI_API_KEY=your_gemini_api_key
+
+# Optional: Logging level
+LOG_LEVEL=info
+```
+
+Replace:
+- `your_password` with your PostgreSQL password
+- `your_gemini_api_key` with your Google Gemini API key
+- `your_random_session_secret_at_least_32_characters_long` with a secure random string (ideally 32+ characters)
+
+For security, you can generate a random session secret using:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+### Step 5: Initialize the Database Schema
+
+Create all required database tables:
+
+```bash
+npm run db:push
+```
+
+This will create the following tables:
+- `users` - For user authentication
+- `summaries` - For storing video summaries
+- `sessions` - For managing user sessions
+
+### Step 6: Start the Application
+
+Launch the development server:
+
+```bash
+npm run dev
+```
+
+The application will be accessible at [http://localhost:5000](http://localhost:5000)
+
+## 🔄 Development Workflow
+
+### Hot Reloading
+
+The application uses hot reloading, so changes to:
+- React components will update without page refresh
+- Server code will automatically restart the server
+
+### Database Migrations
+
+If you make changes to the database schema:
+
+1. Update the schema in `shared/schema.ts`
+2. Run `npm run db:push` to apply changes
+
+## 🏗️ Project Structure Overview
+
+```
+youtube-video-summarizer/
+├── client/                   # Frontend React application
+│   ├── src/
+│   │   ├── components/       # UI components
+│   │   │   ├── ui/           # shadcn UI components
+│   │   │   └── ...           # Application-specific components
+│   │   ├── hooks/            # Custom React hooks
+│   │   ├── lib/              # Utility functions
+│   │   ├── pages/            # Application pages
+│   │   ├── App.tsx           # Main application component
+│   │   └── main.tsx          # Entry point
+│   └── index.html            # HTML template
+├── server/                   # Backend Express server
+│   ├── auth.ts               # Authentication logic
+│   ├── db.ts                 # Database connection
+│   ├── gemini.ts             # Gemini AI integration
+│   ├── youtube.ts            # YouTube data extraction
+│   ├── routes.ts             # API routes
+│   ├── index.ts              # Server entry point
+│   └── vite.ts               # Vite server integration
+├── shared/                   # Shared between client and server
+│   └── schema.ts             # Database schema definitions
+├── drizzle.config.ts         # Drizzle ORM configuration
+├── package.json              # Dependencies and scripts
+└── .env                      # Environment variables
+```
+
+## 🌟 Key Features Explained
+
+### 1. User Authentication
+
+- Register with username, email, and password
+- Secure login with session management
+- Profile management
+
+### 2. YouTube Video Summarization
+
+- Extract subtitles from YouTube videos
+- Process subtitles using Google Gemini API
+- Generate concise, structured summaries
+- Interactive key points visualization
+
+### 3. Multilingual Support
+
+- Primary support for English subtitles
+- Falls back to multiple languages if English isn't available
+- Currently supports: Spanish, French, German, Italian, Portuguese, Russian, Japanese, Korean, Chinese, and Hindi
+
+### 4. Interactive Summary Display
+
+- Full text summary view
+- Interactive key points extraction
+- Click-to-expand point details
+- Visual timeline representation
+
+### 5. History and Export
+
+- View history of past summaries
+- Export summaries to PDF format
+- Organize and search through past summaries
+
+### 6. Cyberpunk UI Features
+
+- 3D grid background effect
+- Holographic decorations
+- Neon color accents
+- Perspective transforms
+- Animated interactions
+
+## 🔧 Troubleshooting
+
+### Database Connection Issues
+
+If you encounter database connection problems:
+
+1. Verify PostgreSQL is running with:
+   ```bash
+   pg_isready
+   ```
+2. Check your `.env` file has correct database credentials
+3. Ensure the database exists:
+   ```bash
+   psql -U postgres -c "SELECT datname FROM pg_database WHERE datname='youtube_summarizer';"
+   ```
+4. Test connection with:
+   ```bash
+   psql -U postgres -d youtube_summarizer -c "SELECT 1;"
+   ```
+
+### API Key Issues
+
+If the summarization feature isn't working:
+
+1. Verify your Gemini API key is active by testing with:
+   ```bash
+   curl -H "Content-Type: application/json" \
+     -H "Authorization: Bearer YOUR_API_KEY" \
+     "https://generativelanguage.googleapis.com/v1beta/models"
+   ```
+2. Check browser console for specific error messages
+3. Look at server logs for API response errors
+
+### YouTube Subtitle Issues
+
+If subtitle extraction fails:
+
+1. Verify the video has subtitles available (look for the CC button on YouTube)
+2. Try videos with official subtitles rather than auto-generated ones
+3. Check if the video restricts subtitle access
+
+### Port Conflicts
+
+If port 5000 is already in use:
+
+1. Change the port in `server/index.ts`
+2. Restart the application
+
+## 💻 Environment-Specific Setup
+
+### Windows-Specific Setup
+
+- Ensure PostgreSQL service is running in Services
+- You may need to run commands in PowerShell as Administrator
+- Set environment variables with PowerShell:
+  ```powershell
+  $env:DATABASE_URL="postgresql://postgres:password@localhost:5432/youtube_summarizer"
+  ```
+
+### macOS-Specific Setup
+
+- Install PostgreSQL with Homebrew:
+  ```bash
+  brew install postgresql@13
+  brew services start postgresql@13
+  ```
+- If you encounter permission issues:
+  ```bash
+  sudo chown -R $(whoami) /usr/local/var/postgres
+  ```
+
+### Linux-Specific Setup
+
+- Install PostgreSQL:
+  ```bash
+  sudo apt update
+  sudo apt install postgresql postgresql-contrib
+  sudo systemctl start postgresql.service
+  ```
+- Set up a PostgreSQL user:
+  ```bash
+  sudo -u postgres createuser --interactive
+  ```
+
+## 🌐 Production Deployment Considerations
+
+For deploying to production:
+
+1. Set NODE_ENV to "production"
+2. Use a process manager like PM2
+3. Set up a reverse proxy with Nginx or Apache
+4. Configure proper CORS settings
+5. Set up SSL/TLS for secure connections
+6. Implement rate limiting
+7. Configure database connection pooling
+
+## 🧰 Technology Stack Details
+
+- **Frontend**:
+  - React 18 with hooks and function components
+  - TailwindCSS for styling
+  - shadcn UI components (built on Radix UI)
+  - Wouter for routing
+  - TanStack Query for data fetching
+  - Zod for validation
+
+- **Backend**:
+  - Express.js for API endpoints
+  - Passport.js for authentication
+  - Drizzle ORM for database operations
+  - youtube-transcript for subtitle extraction
+  - PDFKit for PDF generation
+
+- **Database**:
+  - PostgreSQL for data storage
+  - Neon Serverless for database connection
+
+- **AI**:
+  - Google Gemini API for natural language processing
+  - Model: gemini-2.0-flash for text summarization

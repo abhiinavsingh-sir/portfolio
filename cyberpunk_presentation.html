@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Video Summarizer with Gemini AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Roboto+Mono:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00ffff;
+            --primary-dark: #00cccc;
+            --secondary: #ff00aa;
+            --secondary-dark: #cc0088;
+            --accent: #aa00ff;
+            --accent-dark: #8800cc;
+            --dark-surface: #121212;
+            --dark-lighter: #1e1e1e;
+            --text-color: #e0e0e0;
+            --grid-color: rgba(0, 255, 255, 0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--dark-surface);
+            color: var(--text-color);
+            line-height: 1.6;
+            overflow-x: hidden;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .slide {
+            width: 100%;
+            height: 100vh;
+            position: relative;
+            overflow: visible;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            page-break-after: always;
+            min-height: fit-content;
+        }
+        
+        .slide-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+            height: 100%;
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        /* Grid Background */
+        .cyber-grid {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+                linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+            background-size: 40px 40px;
+            transform: perspective(500px) rotateX(60deg);
+            transform-origin: center top;
+            opacity: 0.2;
+            z-index: 1;
+        }
+        
+        /* Hologram Effect */
+        .cyber-hologram {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            border: 1px solid var(--primary);
+            border-radius: 50%;
+            opacity: 0.3;
+            box-shadow: 0 0 20px var(--primary);
+            animation: pulse 4s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 0 15px var(--primary);
+                opacity: 0.2;
+            }
+            50% {
+                box-shadow: 0 0 30px var(--primary);
+                opacity: 0.3;
+            }
+        }
+        
+        /* Cyber Line */
+        .cyber-line {
+            height: 1px;
+            width: 100%;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+            margin: 1.5rem 0;
+        }
+        
+        /* Typography */
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Orbitron', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 1.5rem;
+        }
+        
+        h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+        }
+        
+        h2 {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-top: 2rem;
+        }
+        
+        h3 {
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+        
+        h4 {
+            font-size: 1.2rem;
+            color: var(--accent);
+        }
+        
+        .mono {
+            font-family: 'Roboto Mono', monospace;
+        }
+        
+        p, li {
+            font-family: 'Roboto', sans-serif;
+            margin-bottom: 1rem;
+            max-width: 800px;
+        }
+        
+        .highlight {
+            color: var(--primary);
+            font-weight: 500;
+        }
+        
+        .secondary-highlight {
+            color: var(--secondary);
+            font-weight: 500;
+        }
+        
+        .accent-highlight {
+            color: var(--accent);
+            font-weight: 500;
+        }
+        
+        /* Panels */
+        .panel {
+            background-color: var(--dark-lighter);
+            border: 1px solid var(--primary-dark);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .panel::before, .panel::after {
+            content: '';
+            position: absolute;
+            background-color: var(--primary);
+        }
+        
+        .panel::before {
+            left: 0;
+            top: 0;
+            width: 2px;
+            height: 20px;
+        }
+        
+        .panel::after {
+            left: 0;
+            top: 0;
+            height: 2px;
+            width: 20px;
+        }
+        
+        /* Corner Decorations */
+        .corner {
+            position: absolute;
+            border-style: solid;
+            border-color: var(--primary);
+            width: 20px;
+            height: 20px;
+        }
+        
+        .corner-tl {
+            top: 0;
+            left: 0;
+            border-width: 2px 0 0 2px;
+        }
+        
+        .corner-tr {
+            top: 0;
+            right: 0;
+            border-width: 2px 2px 0 0;
+        }
+        
+        .corner-bl {
+            bottom: 0;
+            left: 0;
+            border-width: 0 0 2px 2px;
+        }
+        
+        .corner-br {
+            bottom: 0;
+            right: 0;
+            border-width: 0 2px 2px 0;
+        }
+        
+        /* Lists */
+        ul {
+            list-style-type: none;
+            margin-left: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        ul li {
+            position: relative;
+            padding-left: 1.5rem;
+            margin-bottom: 0.8rem;
+        }
+        
+        ul li::before {
+            content: '>';
+            color: var(--primary);
+            position: absolute;
+            left: 0;
+            font-family: 'Roboto Mono', monospace;
+        }
+        
+        /* Code blocks */
+        pre {
+            background-color: var(--dark-surface);
+            border: 1px solid var(--primary-dark);
+            padding: 1rem;
+            font-family: 'Roboto Mono', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+            margin-bottom: 1.5rem;
+            border-radius: 4px;
+        }
+        
+        code {
+            font-family: 'Roboto Mono', monospace;
+            color: var(--primary);
+            background-color: rgba(0, 255, 255, 0.05);
+            padding: 0.1rem 0.3rem;
+            border-radius: 3px;
+        }
+        
+        /* Diagrams */
+        .diagram {
+            border: 1px solid var(--primary-dark);
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            font-family: 'Roboto Mono', monospace;
+            white-space: pre;
+            line-height: 1.2;
+            overflow: visible;
+            background-color: rgba(0, 0, 0, 0.3);
+            font-size: 0.8rem;
+            min-height: fit-content;
+            height: auto;
+            display: block;
+        }
+        
+        /* Two column layout */
+        .columns {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .column {
+            flex: 1;
+        }
+        
+        /* Images */
+        .image-container {
+            position: relative;
+            margin: 1.5rem 0;
+            overflow: hidden;
+            border: 1px solid var(--primary-dark);
+        }
+        
+        .image-container img {
+            max-width: 100%;
+            display: block;
+        }
+        
+        /* Footer */
+        .slide-footer {
+            position: absolute;
+            bottom: 1.5rem;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            font-family: 'Roboto Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--primary);
+            opacity: 0.7;
+        }
+        
+        /* Title slide specific */
+        .title-slide .slide-content {
+            text-align: center;
+            justify-content: center;
+        }
+        
+        .title-slide h1 {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+        
+        .title-slide h2 {
+            color: var(--secondary);
+            margin-bottom: 3rem;
+        }
+        
+        .title-slide .authors {
+            font-family: 'Roboto Mono', monospace;
+            margin-bottom: 3rem;
+        }
+        
+        /* Print styles */
+        @media print {
+            body {
+                margin: 0;
+                padding: 0;
+            }
+            
+            .slide {
+                page-break-after: always;
+                height: auto;
+                min-height: 100vh;
+                overflow: visible;
+            }
+            
+            h1 {
+                color: var(--primary);
+                -webkit-text-fill-color: var(--primary);
+            }
+            
+            .diagram {
+                page-break-inside: avoid;
+                break-inside: avoid;
+                font-size: 0.7rem;
+                white-space: pre;
+                overflow: visible;
+            }
+            
+            .slide-content {
+                height: auto;
+                min-height: 85vh;
+            }
+            
+            .cyber-grid {
+                height: 100vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Title Slide -->
+    <div class="slide title-slide">
+        <div class="cyber-grid"></div>
+        <div class="cyber-hologram" style="top: 20%; right: 20%;"></div>
+        <div class="cyber-hologram" style="bottom: 20%; left: 20%;"></div>
+        
+        <div class="slide-content">
+            <h1>YouTube Video Summarizer</h1>
+            <h2>with Gemini AI</h2>
+            <p class="mono">An Intelligent Content Extraction System with Interactive Visualization</p>
+            
+            <div class="cyber-line"></div>
+            
+            <div class="authors">
+                <p>Project Review Presentation</p>
+                <p class="highlight">April 2025</p>
+            </div>
+        </div>
+        
+        <div class="slide-footer">
+            <p>YouTube Video Summarizer with Gemini AI - Project Review</p>
+        </div>
+    </div>
+    
+    <!-- Abstract Slide -->
+    <div class="slide">
+        <div class="cyber-grid"></div>
+        <div class="cyber-hologram" style="top: 70%; right: 10%;"></div>
+        
+        <div class="slide-content">
+            <h2>Abstract</h2>
+            
+            <div class="panel">
+                <div class="corner corner-tl"></div>
+                <div class="corner corner-tr"></div>
+                <div class="corner corner-bl"></div>
+                <div class="corner corner-br"></div>
+                
+                <p>This project implements an advanced web application that leverages Google's <span class="highlight">Gemini AI</span> to automatically generate concise summaries from YouTube video content.</p>
+                
+                <p>The system extracts subtitles from YouTube videos in multiple languages, processes the textual data using natural language processing techniques, and presents interactive summaries with clickable key points in an immersive cyberpunk-themed user interface.</p>
+                
+                <p>The application features user authentication, history tracking, multilingual support, and PDF export capabilities. By addressing the challenge of efficient content consumption, this tool enables users to quickly extract essential information from long-form video content without watching entire videos.</p>
+            </div>
+            
+            <div class="cyber-line"></div>
+            
+            <h3>Key Innovation</h3>
+            <p>Interactive visualization of key points with contextual expansion for enhanced information comprehension.</p>
+        </div>
+        
+        <div class="slide-footer">
+            <p>YouTube Video Summarizer with Gemini AI - Project Review</p>
+        </div>
+    </div>
+    
+    <!-- Architectural Design Slide -->
+    <div class="slide">
+        <div class="cyber-grid"></div>
+        <div class="cyber-hologram" style="bottom: 30%; right: 15%; width: 80px; height: 80px;"></div>
+        
+        <div class="slide-content">
+            <h2>Architectural Design</h2>
+            
+            <div class="columns">
+                <div class="column">
+                    <h3>Client-Side Architecture</h3>
+                    <ul>
+                        <li>Single-page React.js application</li>
+                        <li>Component-based UI with shadcn UI</li>
+                        <li>State management with hooks & TanStack Query</li>
+                        <li>Form handling with React Hook Form & Zod</li>
+                    </ul>
+                    
+                    <h3>Server-Side Architecture</h3>
+                    <ul>
+                        <li>RESTful API with Express.js</li>
+                        <li>Authentication with Passport.js</li>
+                        <li>Database operations via Drizzle ORM</li>
+                        <li>Gemini API integration for AI processing</li>
+                    </ul>
+                </div>
+                
+                <div class="column">
+                    <h3>Database Architecture</h3>
+                    <ul>
+                        <li>PostgreSQL relational database</li>
+                        <li>Tables for user data, summaries, sessions</li>
+                        <li>Relationships for data integrity</li>
+                    </ul>
+                    
+                    <h3>Integration Architecture</h3>
+                    <ul>
+                        <li>Google Gemini for AI summarization</li>
+                        <li>YouTube's subtitle extraction system</li>
+                        <li>REST-based client-server communication</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="diagram">
+            +------------------+         +--------------------+
+            |                  |         |                    |
+            |  React Frontend  |<------->|  Express Backend   |
+            |                  |         |                    |
+            +------------------+         +---------+----------+
+                                                  |
+                                                  v
+                   +-------------+      +---------+---------+
+                   |             |      |                   |
+                   | YouTube API |<---->|  PostgreSQL DB    |
+                   |             |      |                   |
+                   +------+------+      +-------------------+
+                          |
+                          v
+                   +------+------+
+                   |             |
+                   | Gemini AI   |
+                   |             |
+                   +-------------+
+            </div>
+        </div>
+        
+        <div class="slide-footer">
+            <p>YouTube Video Summarizer with Gemini AI - Project Review</p>
+        </div>
+    </div>
+    
+    <!-- ER Diagram Slide -->
+    <div class="slide">
+        <div class="cyber-grid"></div>
+        
+        <div class="slide-content">
+            <h2>Entity-Relationship Diagram</h2>
+            
+            <div class="diagram">
++------------------+       +----------------------+
+|      Users       |       |      Summaries       |
++------------------+       +----------------------+
+| PK: id           |       | PK: id               |
+| username         |       | FK: userId           |
+| email            |       | videoId              |
+| password         |       | videoTitle           |
+| createdAt        |       | channelName          |
+| updatedAt        |       | thumbnailUrl         |
++------------------+       | videoDuration        |
+        |                  | subtitles            |
+        |                  | subtitleLanguage     |
+        |                  | summary              |
+        |                  | createdAt            |
+        +------------------+ updatedAt            |
+                           +----------------------+
+            </div>
+            
+            <h3>Relationships</h3>
+            <ul>
+                <li>One User can have Many Summaries (1:N)</li>
+                <li>Each Summary belongs to exactly One User (N:1)</li>
+            </ul>
+            
+            <div class="cyber-line"></div>
+            
+            <h3>Data Storage Considerations</h3>
+            <ul>
+                <li>User credentials stored securely with password hashing</li>
+                <li>Video metadata cached to minimize external API calls</li>
+                <li>Subtitles stored to enable reprocessing if needed</li>
+                <li>Summaries preserved for historical reference</li>
+            </ul>
+        </div>
+        
+        <div class="slide-footer">
+            <p>YouTube Video Summarizer with Gemini AI - Project Review</p>
+        </div>
+    </div>
+    
+    <!-- DFD Slide -->
+    <div class="slide">
+        <div class="cyber-grid"></div>
+        <div class="cyber-hologram" style="top: 60%; left: 15%; width: 60px; height: 60px;"></div>
+        
+        <div class="slide-content">
+            <h2>Data Flow Diagrams</h2>
+            
+            <h3>Level 0 DFD</h3>
+            <div class="diagram">
+                  +---------------+
+                  |               |
+   YouTube URL    |               |    Summary
++---------------->+  Video        +--------------->
+                  |  Summarizer   |
+                  |  System       |
+User Login/       |               |    User Data
+Registration      |               |    & History
++---------------->+               +--------------->
+                  |               |
+                  +-------+-------+
+                          |
+                          v
+                  +-------+-------+
+                  |  External     |
+                  |  Services     |
+                  |  (YouTube,    |
+                  |  Gemini AI)   |
+                  +---------------+
+            </div>
+            
+            <h3>Level 1 DFD</h3>
+            <div class="diagram">
+                                                 +-------------+
+                                                 |             |
+                                           +---->+ Summary     |
+                                           |     | Processing  |
+                                           |     |             |
+                      +---------------+    |     +------+------+
+                      |               |    |            |
+    YouTube URL       |               |    |            v
+ +-------------------->  Subtitle     +----+    +------+------+
+                      |  Extraction   |         |             |
+                      |               |         | Generate    |
+                      +-------+-------+         | Summary     |
+                                                |             |
+                                                +------+------+
+                                                       |
+                                                       v
+         +----------------+                    +-------+-------+
+         |                |                    |               |
+         |  User          |                    | Store         |
+         |  Authentication+-------------------->  Summary Data |
+         |                |                    |               |
+         +-------+--------+                    +---------------+
+                 ^
+                 |
+                 |
+      User Login/|
+      Registration
+            </div>
+        </div>
+        
+        <div class="slide-footer">
+            <p>YouTube Video Summarizer with Gemini AI - Project Review</p>
+        </div>
+    </div>
+    
+    <!-- Use Case Diagram Slide -->
+    <div class="slide">
+        <div class="cyber-grid"></div>
+        
+        <div class="slide-content">
+            <h2>Use Case Diagram</h2>
+            
+            <div class="diagram">
++----------------------------------------------------------+
+|                   YouTube Video Summarizer               |
++----------------------------------------------------------+
+|                                                          |
+|  +-----------+                                           |
+|  |           |                                           |
+|  |  User     |                                           |
+|  |           |                                           |
+|  +-----+-----+                                           |
+|        |                                                 |
+|        | +-------------+   +---------------------------+ |
+|        +->  Register   |   |                           | |
+|        | +-------------+   |                           | |
+|        |                   |                           | |
+|        | +-------------+   |                           | |
+|        +->  Login      |   |                           | |
+|        | +-------------+   |                           | |
+|        |                   |      YouTube API          | |
+|        | +-------------+   |                           | |
+|        +->  Submit     |   |                           | |
+|        | |  Video URL  +---> Extract Subtitles         | |
+|        | +-------------+   |                           | |
+|        |                   |                           | |
+|        | +-------------+   +---------------------------+ |
+|        | |  View       |                                 |
+|        +->  Summary    |    +-------------------------+  |
+|        | +-------------+    |                         |  |
+|        |                    |                         |  |
+|        | +-------------+    |     Gemini AI API       |  |
+|        +->  Export     |    |                         |  |
+|        | |  to PDF     |    | Process Text & Generate |  |
+|        | +-------------+    | Summary                 |  |
+|        |                    |                         |  |
+|        | +-------------+    +-------------------------+  |
+|        +->  View       |                                 |
+|          |  History    |                                 |
+|          +-------------+                                 |
+|                                                          |
++----------------------------------------------------------+
+            </div>
+            
+            <h3>Primary Actors</h3>
+            <ul>
+                <li><span class="highlight">User</span> - Person utilizing the system to summarize videos</li>
+                <li><span class="secondary-highlight">YouTube API</span> - External service providing video data</li>
+                <li><span class="accent-highlight">Gemini AI API</span> - Natural language processing service</li>
+            </ul>
+        </div>
+        
+        <div class="slide-footer">
+            <p>YouTube Video Summarizer with Gemini AI - Project Review</p>
+        </div>
+    </div>
+    
+    <!-- Methodology Slide 1 -->
+    <div class="slide">
+        <div class="cyber-grid"></div>
+        <div class="cyber-hologram" style="bottom: 20%; right: 10%; width: 70px; height: 70px;"></div>
+        
+        <div class="slide-content">
+            <h2>Methodology & Techniques</h2>
+            
+            <h3>1. Subtitle Extraction Process</h3>
+            
+            <div class="panel">
+                <div class="corner corner-tl"></div>
+                <div class="corner corner-tr"></div>
+                <div class="corner corner-bl"></div>
+                <div class="corner corner-br"></div>
+                
+                <pre><code>FUNCTION extractSubtitles(videoId):
+    TRY:
+        subtitles = attemptToFetchEnglishSubtitles(videoId)
+        IF subtitles IS NOT NULL:
+            RETURN {text: subtitles, language: "English"}
+        ELSE:
+            languages = ["Auto-generated", "Spanish", "French", "German", 
+                         "Italian", "Portuguese", "Russian", "Japanese", 
+                         "Korean", "Chinese (Simplified)", "Chinese (Traditional)",
+                         "Hindi"]
+            
+            FOR language IN languages:
+                subtitles = attemptToFetchSubtitlesInLanguage(videoId, language)
+                IF subtitles IS NOT NULL:
+                    RETURN {text: subtitles, language: language}
+            
+            RETURN NULL
+    CATCH:
+        RETURN NULL</code></pre>
+            </div>
+            
+            <h3>Multi-Language Fallback System</h3>
+            <ul>
+                <li>Primary attempt to extract English subtitles</li>
+                <li>Sequential fallback to 11 alternative languages</li>
+                <li>Support for both official and auto-generated subtitles</li>
+                <li>Language detection and metadata storage</li>
+            </ul>
+        </div>
+        
+        <div class="slide-footer">
+            <p>YouTube Video Summarizer with Gemini AI - Project Review</p>
+        </div>
+    </div>
+    
+    <!-- Methodology Slide 2 -->
+    <div class="slide">
+        <div class="cyber-grid"></div>
+        
+        <div class="slide-content">
+            <h2>Methodology & Techniques</h2>
+            
+            <h3>2. Key Points Extraction Algorithm</h3>
+            
+            <div class="panel">
+                <div class="corner corner-tl"></div>
+                <div class="corner corner-tr"></div>
+                <div class="corner corner-bl"></div>
+                <div class="corner corner-br"></div>
+                
+                <p>The algorithm processes text to identify important segments:</p>
+                <ol>
+                    <li>First attempts to find explicit bullet points (lines starting with "- " or "* ")</li>
+                    <li>If no bullet points, analyzes sentences for importance based on:
+                        <ul>
+                            <li>Presence of key indicator words</li>
+                            <li>Optimal sentence length (30-150 characters)</li>
+                            <li>Position in the original text</li>
+                        </ul>
+                    </li>
+                    <li>Selects up to 6 key points for optimal cognitive processing</li>
+                </ol>
+            </div>
+            
+            <h3>3. Natural Language Processing with Gemini AI</h3>
+            
+            <div class="panel">
+                <div class="corner corner-tl"></div>
+                <div class="corner corner-tr"></div>
+                <div class="corner corner-bl"></div>
+                <div class="corner corner-br"></div>
+                
+                <ul>
+                    <li>Utilizes Google's <span class="highlight">gemini-2.0-flash</span> model</li>
+                    <li>Optimized prompt engineering for concise, structured summaries</li>
+                    <li>Low temperature setting (0.3) to maintain factual accuracy</li>
+                    <li>Format guidance for creating sections and bullet points</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="slide-footer">
+            <p>YouTube Video Summarizer with Gemini AI - Project Review</p>
+        </div>
+    </div>
+    
+    <!-- Methodology Slide 3 -->
+    <div class="slide">
+        <div class="cyber-grid"></div>
+        <div class="cyber-hologram" style="top: 30%; left: 15%; width: 60px; height: 60px;"></div>
+        
+        <div class="slide-content">
+            <h2>Methodology & Techniques</h2>
+            
+            <h3>4. Cyberpunk UI Implementation</h3>
+            
+            <div class="columns">
+                <div class="column">
+                    <h4>3D Visual Elements</h4>
+                    <ul>
+                        <li>CSS perspective transformations</li>
+                        <li>Animated grid backgrounds</li>
+                        <li>Holographic decorative elements</li>
+                        <li>Neo-futuristic color scheme</li>
+                    </ul>
+                    
+                    <h4>Interactive Components</h4>
+                    <ul>
+                        <li>Animated button interactions</li>
+                        <li>Expandable key point cards</li>
+                        <li>Tab-based content switching</li>
+                        <li>Responsive hover effects</li>
+                    </ul>
+                </div>
+                
+                <div class="column">
+                    <h4>UI Development Techniques</h4>
+                    <ul>
+                        <li>React state-based animations</li>
+                        <li>TailwindCSS for styling</li>
+                        <li>Custom CSS for special effects</li>
+                        <li>Accessibility considerations</li>
+                        <li>Mobile-responsive design</li>
+                    </ul>
+                    
+                    <pre><code>.cyber-hologram {
+  position: absolute;
+  border: 1px solid #00ffff;
+  border-radius: 50%;
+  opacity: 0.3;
+  box-shadow: 0 0 20px #00ffff;
+  animation: pulse 4s infinite;
+}</code></pre>
+                </div>
+            </div>
+            
+            <div class="cyber-line"></div>
+            
+            <h3>5. Authentication System</h3>
+            <ul>
+                <li>Passport.js with local strategy</li>
+                <li>Scrypt password hashing with salt</li>
+                <li>Session management with PostgreSQL store</li>
+            </ul>
+        </div>
+        
+        <div class="slide-footer">
+            <p>YouTube Video Summarizer with Gemini AI - Project Review</p>
+        </div>
+    </div>
+    
+    <!-- Expected Outcomes Slide -->
+    <div class="slide">
+        <div class="cyber-grid"></div>
+        
+        <div class="slide-content">
+            <h2>Expected Outcomes</h2>
+            
+            <div class="columns">
+                <div class="column">
+                    <h3>Functional Outcomes</h3>
+                    <ul>
+                        <li>Fully operational web application</li>
+                        <li>80-90% time savings for video content consumption</li>
+                        <li>Enhanced content accessibility</li>
+                        <li>Multilingual support (12 languages)</li>
+                        <li>Interactive key points visualization</li>
+                        <li>Personal knowledge management system</li>
+                    </ul>
+                </div>
+                
+                <div class="column">
+                    <h3>Performance Metrics</h3>
+                    <ul>
+                        <li>Summary generation: < 10 seconds for 15-minute videos</li>
+                        <li>System availability: 99.5%</li>
+                        <li>API response time: < 2 seconds (95th percentile)</li>
+                        <li>Authentication process: < 1 second</li>
+                    </ul>
+                    
+                    <h3>User Engagement Targets</h3>
+                    <ul>
+                        <li>Average session time: 5-10 minutes</li>
+                        <li>User retention rate: 40-50%</li>
+                        <li>Summary generation: 15-20 per user/month</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="cyber-line"></div>
+            
+            <h3>Future Enhancement Possibilities</h3>
+            <ul>
+                <li>Expanding to additional content sources (podcasts, webinars)</li>
+                <li>Further improving NLP accuracy with fine-tuned models</li>
+                <li>Adding collaborative features for team knowledge sharing</li>
+                <li>Implementing semantic search across summaries</li>
+            </ul>
+        </div>
+        
+        <div class="slide-footer">
+            <p>YouTube Video Summarizer with Gemini AI - Project Review</p>
+        </div>
+    </div>
+    
+    <!-- References Slide -->
+    <div class="slide">
+        <div class="cyber-grid"></div>
+        <div class="cyber-hologram" style="bottom: 40%; right: 20%;"></div>
+        
+        <div class="slide-content">
+            <h2>References</h2>
+            
+            <div class="panel">
+                <div class="corner corner-tl"></div>
+                <div class="corner corner-tr"></div>
+                <div class="corner corner-bl"></div>
+                <div class="corner corner-br"></div>
+                
+                <ol>
+                    <li>Google. (2023). <span class="highlight">Gemini API Documentation</span>. https://ai.google.dev/docs/gemini_api</li>
+                    <li>Vaswani, A., et al. (2017). <span class="secondary-highlight">Attention Is All You Need</span>. Neural Information Processing Systems. https://arxiv.org/abs/1706.03762</li>
+                    <li>YouTube. (2023). <span class="highlight">YouTube Data API Reference</span>. https://developers.google.com/youtube/v3/docs</li>
+                    <li>Express.js. (2023). Express.js Documentation. https://expressjs.com/</li>
+                    <li>React. (2023). React.js Documentation. https://reactjs.org/docs/getting-started.html</li>
+                    <li>PostgreSQL Global Development Group. (2023). PostgreSQL Documentation. https://www.postgresql.org/docs/</li>
+                    <li>Drizzle ORM. (2023). Drizzle ORM Documentation. https://orm.drizzle.team/docs/overview</li>
+                    <li>Kumar, S., & Zualkernan, I. A. (2016). <span class="accent-highlight">Text Summarization using Neural Networks and Rhetorical Structure Theory</span>. International Journal of Advanced Computer Science and Applications, 7(6), 484-495.</li>
+                    <li>Passport.js. (2023). Passport.js Documentation. https://www.passportjs.org/docs/</li>
+                    <li>TailwindCSS. (2023). TailwindCSS Documentation. https://tailwindcss.com/docs</li>
+                </ol>
+            </div>
+        </div>
+        
+        <div class="slide-footer">
+            <p>YouTube Video Summarizer with Gemini AI - Project Review</p>
+        </div>
+    </div>
+    
+    <!-- Thank You Slide -->
+    <div class="slide title-slide">
+        <div class="cyber-grid"></div>
+        <div class="cyber-hologram" style="top: 30%; left: 20%;"></div>
+        <div class="cyber-hologram" style="bottom: 30%; right: 20%;"></div>
+        
+        <div class="slide-content">
+            <h1>Thank You</h1>
+            <p class="mono">Questions & Discussion</p>
+            
+            <div class="cyber-line"></div>
+            
+            <div class="panel" style="max-width: 500px; margin: 0 auto;">
+                <div class="corner corner-tl"></div>
+                <div class="corner corner-tr"></div>
+                <div class="corner corner-bl"></div>
+                <div class="corner corner-br"></div>
+                
+                <p class="highlight" style="text-align: center; font-family: 'Roboto Mono', monospace;">
+                    Project Review Presentation
+                </p>
+                <p style="text-align: center; margin-bottom: 0;">April 2025</p>
+            </div>
+        </div>
+        
+        <div class="slide-footer">
+            <p>YouTube Video Summarizer with Gemini AI - Project Review</p>
+        </div>
+    </div>
+</body>
+</html>
